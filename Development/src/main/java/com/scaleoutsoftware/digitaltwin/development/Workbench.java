@@ -631,11 +631,10 @@ public class Workbench implements AutoCloseable {
         if(modelName == null || modelName.isEmpty() || id == null || id.isEmpty() || commandName == null || commandName.isEmpty() || jsonPayload == null) {
             throw new WorkbenchException("ModelName, Id, commandName, and jsonPayload are required.");
         }
-        if(_twinExecutionEngine.hasModel(modelName) && !_simulationStarted) {
+        if(_twinExecutionEngine.hasModel(modelName)) {
             _twinExecutionEngine.runCommand(modelName, id, null, commandName, jsonPayload);
         } else {
-            String msg = _twinExecutionEngine.hasModel(modelName) ? String.format("Cannot send command to %s. Simulation is active.", modelName) : String.format("Cannot send command to %s. Model does not exist.", modelName);
-            throw new WorkbenchException(msg);
+            throw new WorkbenchException(String.format("Cannot send command to %s. Model does not exist.", modelName));
         }
         return SendingResult.Handled;
     }
