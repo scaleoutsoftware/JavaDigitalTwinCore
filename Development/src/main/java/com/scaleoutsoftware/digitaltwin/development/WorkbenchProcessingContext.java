@@ -90,6 +90,15 @@ class WorkbenchProcessingContext<T extends DigitalTwinBase<T>> extends Processin
     }
 
     @Override
+    public CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, String jsonPayload) {
+        try {
+            return CompletableFuture.completedFuture(_twinExecutionEngine.runCommand(model, id, null, commandName, jsonPayload) != null ? SendingResult.Handled : SendingResult.NotHandled);
+        } catch (WorkbenchException e) {
+            return CompletableFuture.completedFuture(SendingResult.NotHandled);
+        }
+    }
+
+    @Override
     public CompletableFuture<Void> sendAlert(AlertMessage alertMessage) {
         if(alertMessage == null) return Util.failedFuture(new IllegalArgumentException("Alert message was null."));
         else if (!_twinExecutionEngine.hasAlertProviderConfiguration(_model)) return Util.failedFuture(new IllegalStateException("No alert provider configuration available to model."));

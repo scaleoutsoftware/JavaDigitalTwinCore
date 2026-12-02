@@ -66,6 +66,17 @@ public abstract class ProcessingContext<T extends DigitalTwinBase<T>> {
     public abstract CompletableFuture<SendingResult> sendToDigitalTwin(String model, String id, byte[] payload);
 
     /**
+     * Sends a command to a real-time digital twin.
+     *
+     * @param model the model of the digital twin.
+     * @param id the id of the digital twin.
+     * @param commandName the command name.
+     * @param jsonPayload the command payload serialized as JSON.
+     * @return the sending result.
+     */
+    public abstract CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, String jsonPayload);
+
+    /**
      * <p>
      *     This method sends an alert message to configured systems.
      * </p>

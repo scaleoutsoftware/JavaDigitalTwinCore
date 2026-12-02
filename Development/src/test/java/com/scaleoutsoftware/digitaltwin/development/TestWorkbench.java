@@ -136,6 +136,12 @@ public class TestWorkbench {
             }
             return ProcessingResult.UpdateDigitalTwin;
         }
+
+        @Override
+        public ProcessingResult processCommand(ProcessingContext<SimpleDigitalTwin> processingContext, SimpleDigitalTwin instance, String commandName, String jsonPayload) {
+            instance._stringProp = commandName + ":" + jsonPayload;
+            return ProcessingResult.UpdateDigitalTwin;
+        }
     }
 
     public static class RealTimeCar extends DigitalTwinBase<RealTimeCar> {
@@ -322,6 +328,21 @@ public class TestWorkbench {
             Assert.assertSame(SimulationStatus.NoRemainingWork, result.getStatus());
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @Test
+    public void TestWorkbenchSendCommand() throws WorkbenchException {
+        String commandName     = "SetState";
+        String jsonPayload     = "{\"value\":23}";
+        SimpleDigitalTwin twin;
+        try (Workbench workbench = new Workbench()) {
+            workbench.addRealTimeModel("Simple", new SimpleMessageProcessor(), SimpleDigitalTwin.class);
+
+            Assert.assertSame(SendingResult.Handled, workbench.sendCommand("Simple", "commandTwin", commandName, jsonPayload));
+
+            twin = (SimpleDigitalTwin)workbench.getInstances("Simple").get("commandTwin");
+            Assert.assertEquals(commandName + ":" + jsonPayload, twin._stringProp);
         }
     }
 

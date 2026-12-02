@@ -617,6 +617,30 @@ public class Workbench implements AutoCloseable {
     }
 
     /**
+     * Sends a command to a real-time or simulation model.
+     *
+     * @param modelName the model name.
+     * @param id the instance id.
+     * @param commandName the command name.
+     * @param jsonPayload the command payload serialized as JSON.
+     * @return {@link SendingResult#Handled} unless an exception is thrown.
+     * @throws WorkbenchException if a required parameter is null, the command name is empty, the model does not exist,
+     * or command processing throws an exception.
+     */
+    public SendingResult sendCommand(String modelName, String id, String commandName, String jsonPayload) throws WorkbenchException {
+        if(modelName == null || modelName.isEmpty() || id == null || id.isEmpty() || commandName == null || commandName.isEmpty() || jsonPayload == null) {
+            throw new WorkbenchException("ModelName, Id, commandName, and jsonPayload are required.");
+        }
+        if(_twinExecutionEngine.hasModel(modelName) && !_simulationStarted) {
+            _twinExecutionEngine.runCommand(modelName, id, null, commandName, jsonPayload);
+        } else {
+            String msg = _twinExecutionEngine.hasModel(modelName) ? String.format("Cannot send command to %s. Simulation is active.", modelName) : String.format("Cannot send command to %s. Model does not exist.", modelName);
+            throw new WorkbenchException(msg);
+        }
+        return SendingResult.Handled;
+    }
+
+    /**
      * Add a key/value pair to {@link SharedData} for a model.
      * @param modelName the model name.
      * @param key the key.
