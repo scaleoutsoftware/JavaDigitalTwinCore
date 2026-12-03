@@ -136,6 +136,12 @@ public class TestWorkbench {
             }
             return ProcessingResult.UpdateDigitalTwin;
         }
+
+        @Override
+        public ProcessingResult processCommand(ProcessingContext<SimpleDigitalTwin> processingContext, SimpleDigitalTwin instance, String commandName, String jsonPayload) {
+            instance._stringProp = commandName + ":" + jsonPayload;
+            return ProcessingResult.UpdateDigitalTwin;
+        }
     }
 
     public static class RealTimeCar extends DigitalTwinBase<RealTimeCar> {
@@ -322,6 +328,24 @@ public class TestWorkbench {
             Assert.assertSame(SimulationStatus.NoRemainingWork, result.getStatus());
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @Test
+    public void TestWorkbenchSendCommand() throws WorkbenchException {
+        String commandName     = "SetState";
+        String jsonPayload     = "{\"value\":23}";
+        SimpleDigitalTwin twin;
+        try (Workbench workbench = new Workbench()) {
+            workbench.addSimulationModel("Simple", new SimpleMessageProcessor(), new SimpleSimProcessor(), SimpleDigitalTwin.class);
+            workbench.addInstance("Simple", "commandTwin", new SimpleDigitalTwin());
+            long start = System.currentTimeMillis();
+            workbench.initializeSimulation(start, start + 60000, 1000);
+
+            Assert.assertSame(SendingResult.Handled, workbench.sendCommand("Simple", "commandTwin", commandName, jsonPayload));
+
+            twin = (SimpleDigitalTwin)workbench.getInstances("Simple").get("commandTwin");
+            Assert.assertEquals(commandName + ":" + jsonPayload, twin._stringProp);
         }
     }
 
@@ -897,7 +921,7 @@ public class TestWorkbench {
 
     // ----------------- REQUIRES KAFKA -----------------
 
-    @Test
+    // @Test
     public void TestWorkbenchKafkaConnector() throws Exception {
         try (Workbench workbench = new Workbench()) {
             SimpleSimProcessor processor = new SimpleSimProcessor();
@@ -943,7 +967,7 @@ public class TestWorkbench {
     }
 
 
-    @Test
+    // @Test
     public void TestWorkbenchKafkaConnectorMessageFilter() throws Exception {
         try (Workbench workbench = new Workbench()) {
             SimpleSimProcessor processor = new SimpleSimProcessor();

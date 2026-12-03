@@ -302,6 +302,14 @@ class TwinExecutionEngine implements Closeable {
     }
 
     ProcessingResult run(String model, String id, String source, byte[] message) throws WorkbenchException {
+        return run(model, id, source, message, null, null);
+    }
+
+    ProcessingResult runCommand(String model, String id, String source, String commandName, String jsonPayload) throws WorkbenchException {
+        return run(model, id, source, null, commandName, jsonPayload);
+    }
+
+    private ProcessingResult run(String model, String id, String source, byte[] message, String commandName, String jsonPayload) throws WorkbenchException {
         try {
             ConcurrentHashMap<String,TwinProxy> twinInstances = _modelInstances.get(model);
             if(twinInstances == null) {
@@ -341,7 +349,12 @@ class TwinExecutionEngine implements Closeable {
                 simulationController.reset(model, id);
             }
 
-            ProcessingResult res = mp.processMessage(context, instance, message);
+            ProcessingResult res;
+            if(commandName != null && !commandName.isEmpty()) {
+                res = mp.processCommand(context, instance, commandName, jsonPayload);
+            } else {
+                res = mp.processMessage(context, instance, message);
+            }
             if(context.forceSave()) res = ProcessingResult.UpdateDigitalTwin;
             switch(res) {
                 case UpdateDigitalTwin:

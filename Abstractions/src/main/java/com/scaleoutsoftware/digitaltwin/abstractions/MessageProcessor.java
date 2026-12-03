@@ -37,5 +37,19 @@ public abstract class MessageProcessor<T extends DigitalTwinBase<T>> {
      * @throws Exception if an exception occurs during processing
      */
     public abstract ProcessingResult processMessage(ProcessingContext<T> context, T stateObject, byte[] incomingMessage) throws Exception;
+
+    /**
+     * Processes an incoming command and determines whether to update the real-time digital twin.
+     *
+     * @param context optional context for processing.
+     * @param stateObject the state object.
+     * @param commandName the command name.
+     * @param jsonPayload the command payload serialized as JSON.
+     * @return processing results for updating the state object.
+     * @throws Exception if an exception occurs during processing.
+     */
+    public ProcessingResult processCommand(ProcessingContext<T> context, T stateObject, String commandName, String jsonPayload) throws Exception {
+        throw new UnsupportedOperationException("Command processing is not implemented.");
+    }
 }
 
