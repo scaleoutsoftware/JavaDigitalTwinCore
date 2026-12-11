@@ -138,8 +138,8 @@ public class TestWorkbench {
         }
 
         @Override
-        public ProcessingResult processCommand(ProcessingContext<SimpleDigitalTwin> processingContext, SimpleDigitalTwin instance, String commandName, String jsonPayload) {
-            instance._stringProp = commandName + ":" + jsonPayload;
+        public ProcessingResult processCommand(ProcessingContext<SimpleDigitalTwin> processingContext, SimpleDigitalTwin instance, String commandName, byte[] payload) {
+            instance._stringProp = commandName + ":" + new String(payload, StandardCharsets.UTF_8);
             return ProcessingResult.UpdateDigitalTwin;
         }
     }
@@ -342,7 +342,7 @@ public class TestWorkbench {
             long start = System.currentTimeMillis();
             workbench.initializeSimulation(start, start + 60000, 1000);
 
-            Assert.assertSame(SendingResult.Handled, workbench.sendCommand("Simple", "commandTwin", commandName, jsonPayload));
+            Assert.assertSame(SendingResult.Handled, workbench.sendCommand("Simple", "commandTwin", commandName, jsonPayload.getBytes(StandardCharsets.UTF_8)));
 
             twin = (SimpleDigitalTwin)workbench.getInstances("Simple").get("commandTwin");
             Assert.assertEquals(commandName + ":" + jsonPayload, twin._stringProp);

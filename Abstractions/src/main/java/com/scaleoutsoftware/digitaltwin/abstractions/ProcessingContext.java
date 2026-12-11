@@ -71,10 +71,10 @@ public abstract class ProcessingContext<T extends DigitalTwinBase<T>> {
      * @param model the model of the digital twin.
      * @param id the id of the digital twin.
      * @param commandName the command name.
-     * @param jsonPayload the command payload serialized as JSON.
+     * @param commandPayload the command payload.
      * @return the sending result.
      */
-    public abstract CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, String jsonPayload);
+    public abstract CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, byte[] commandPayload);
 
     /**
      * <p>

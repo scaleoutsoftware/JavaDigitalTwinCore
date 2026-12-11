@@ -305,11 +305,11 @@ class TwinExecutionEngine implements Closeable {
         return run(model, id, source, message, null, null);
     }
 
-    ProcessingResult runCommand(String model, String id, String source, String commandName, String jsonPayload) throws WorkbenchException {
-        return run(model, id, source, null, commandName, jsonPayload);
+    ProcessingResult runCommand(String model, String id, String source, String commandName, byte[] commandPayload) throws WorkbenchException {
+        return run(model, id, source, null, commandName, commandPayload);
     }
 
-    private ProcessingResult run(String model, String id, String source, byte[] message, String commandName, String jsonPayload) throws WorkbenchException {
+    private ProcessingResult run(String model, String id, String source, byte[] message, String commandName, byte[] commandPayload) throws WorkbenchException {
         try {
             ConcurrentHashMap<String,TwinProxy> twinInstances = _modelInstances.get(model);
             if(twinInstances == null) {
@@ -351,7 +351,7 @@ class TwinExecutionEngine implements Closeable {
 
             ProcessingResult res;
             if(commandName != null && !commandName.isEmpty()) {
-                res = mp.processCommand(context, instance, commandName, jsonPayload);
+                res = mp.processCommand(context, instance, commandName, commandPayload);
             } else {
                 res = mp.processMessage(context, instance, message);
             }

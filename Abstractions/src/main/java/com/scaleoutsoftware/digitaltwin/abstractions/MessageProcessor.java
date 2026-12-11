@@ -44,11 +44,11 @@ public abstract class MessageProcessor<T extends DigitalTwinBase<T>> {
      * @param context optional context for processing.
      * @param stateObject the state object.
      * @param commandName the command name.
-     * @param jsonPayload the command payload serialized as JSON.
+     * @param jsonPayload the command payload. If coming from the UI or an AI agent through the ScaleOut MCP server, the payload will be serialized as JSON.
      * @return processing results for updating the state object.
      * @throws Exception if an exception occurs during processing.
      */
-    public ProcessingResult processCommand(ProcessingContext<T> context, T stateObject, String commandName, String jsonPayload) throws Exception {
+    public ProcessingResult processCommand(ProcessingContext<T> context, T stateObject, String commandName, byte[] incomingCommandPayload) throws Exception {
         throw new UnsupportedOperationException("Command processing is not implemented.");
     }
 }

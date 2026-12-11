@@ -90,9 +90,9 @@ class WorkbenchProcessingContext<T extends DigitalTwinBase<T>> extends Processin
     }
 
     @Override
-    public CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, String jsonPayload) {
+    public CompletableFuture<SendingResult> sendCommand(String model, String id, String commandName, byte[] commandPayload) {
         try {
-            return CompletableFuture.completedFuture(_twinExecutionEngine.runCommand(model, id, null, commandName, jsonPayload) != null ? SendingResult.Handled : SendingResult.NotHandled);
+            return CompletableFuture.completedFuture(_twinExecutionEngine.runCommand(model, id, null, commandName, commandPayload) != null ? SendingResult.Handled : SendingResult.NotHandled);
         } catch (WorkbenchException e) {
             return CompletableFuture.completedFuture(SendingResult.NotHandled);
         }
