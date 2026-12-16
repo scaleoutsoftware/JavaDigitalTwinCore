@@ -356,10 +356,30 @@ public class Workbench implements AutoCloseable {
         _twinExecutionEngine.addAlertProvider(modelName, alertProviderName);
     }
 
+    /**
+     * Adds a kafka connector to the workbench. The kafka connector will consume messages from the parameter consume topic
+     * using the supplied parameter server properties. Messages consumed from kafka will be sent to digital twin instances
+     * specified by the parameter model name.
+     * @param serverProperties the server properties.
+     * @param consumeTopic the Kafka topic to consume messages from.
+     * @param modelName the model name.
+     * @throws WorkbenchException thrown if a connection to Kafka cannot be established.
+     */
     public void addKafkaConnector(Map<String,Object> serverProperties, String consumeTopic, String modelName) throws WorkbenchException {
         addKafkaConnector(serverProperties, consumeTopic, modelName, null);
     }
 
+    /**
+     * Adds a kafka connector to the workbench. The kafka connector will consume messages from the parameter consume topic
+     * using the supplied parameter server properties. Messages consumed from kafka will be sent to digital twin instances
+     * specified by the parameter model name. Messages are filtered through the parameter ConsumerRecordFilter.
+     *
+     * @param serverProperties the server properties.
+     * @param consumeTopic the Kafka topic to consume messages from.
+     * @param modelName the model name.
+     * @param consumerRecordFilter the consumer record filter.
+     * @throws WorkbenchException thrown if a connection to Kafka cannot be established.
+     */
     public void addKafkaConnector(Map<String,Object> serverProperties, String consumeTopic, String modelName, ConsumerRecordFilter consumerRecordFilter) throws WorkbenchException {
         if(serverProperties == null) throw new WorkbenchException("Kafka connector requires server.properties.");
         if(consumeTopic == null || consumeTopic.isEmpty()) throw new WorkbenchException("topic to consume messages from was null or empty.");
@@ -372,6 +392,11 @@ public class Workbench implements AutoCloseable {
         _kafkaService.submit(new KafkaConsumerRunnable(serverProperties, consumeTopic, modelName, consumerRecordFilter, _twinExecutionEngine));
     }
 
+    /**
+     * Loads scenario parameters into the workbench.
+     * @param scenarioParameters the scenario parameters to load into the workbench.
+     * @throws WorkbenchException thrown if the scenario parameters are null.
+     */
     public void loadScenarioParameters(Map<String,Object> scenarioParameters) throws WorkbenchException {
         if(scenarioParameters == null) throw new WorkbenchException("Supplied ScenarioParameters were null");
         _twinExecutionEngine.addScenarioParameters(scenarioParameters);

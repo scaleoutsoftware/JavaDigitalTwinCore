@@ -44,7 +44,8 @@ public abstract class MessageProcessor<T extends DigitalTwinBase<T>> {
      * @param context optional context for processing.
      * @param stateObject the state object.
      * @param commandName the command name.
-     * @param jsonPayload the command payload. If coming from the UI or an AI agent through the ScaleOut MCP server, the payload will be serialized as JSON.
+     * @param incomingCommandPayload the command payload. If coming from the UI or an AI agent through the ScaleOut
+     *                               MCP server, the payload will be serialized as JSON.
      * @return processing results for updating the state object.
      * @throws Exception if an exception occurs during processing.
      */
